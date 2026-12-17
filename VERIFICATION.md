@@ -22,7 +22,15 @@ This includes handwritten data/domain files and excludes generated `*.g.dart` fi
 
 ## GitHub Actions APK build
 
-The [Android APK workflow](https://github.com/YadavSourabhGH/meru-contacts/actions/workflows/android.yml) runs the checks and publishes an installable debug APK as `meru-contacts-debug`. Build completion and artifact identity will be recorded after the first run finishes.
+The [Android APK workflow, run 50029518542, attempt 2](https://github.com/YadavSourabhGH/meru-contacts/actions/runs/50029518542/attempts/2) **completed successfully** on 17 December 2026 for source commit `9b2901541270a675f5ebc6821a32a05ff6509408`.
+
+- Generated database verification, formatting, analysis, and all 46 tests passed on the Linux runner.
+- `flutter build apk --debug --no-pub` completed successfully.
+- [Download the debug APK artifact ZIP](https://github.com/YadavSourabhGH/meru-contacts/actions/runs/50029518542/artifacts/17104911774). Extract `app-debug.apk` to install it. The artifact expires on 16 January 2027.
+- APK artifact ZIP SHA-256: `4f8fa685aa5a35c0447cdbd57ddacac2c06b085d4ed00ee43a589bc8d7aef2e4` (this identifies the ZIP, not the extracted APK).
+- The first attempt passed all checks but failed because Maven Central returned HTTP 429 while Gradle downloaded Kotlin dependencies. Retrying the unchanged source succeeded.
+
+Later documentation-only commits do not change the application source in this verified build.
 
 ## Limits of this verification
 
