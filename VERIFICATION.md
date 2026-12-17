@@ -29,6 +29,9 @@ The [Android APK workflow, run 50029518542, attempt 2](https://github.com/YadavS
 - [Download the debug APK artifact ZIP](https://github.com/YadavSourabhGH/meru-contacts/actions/runs/50029518542/artifacts/17104911774). Extract `app-debug.apk` to install it. The artifact expires on 16 January 2027.
 - APK artifact ZIP SHA-256: `4f8fa685aa5a35c0447cdbd57ddacac2c06b085d4ed00ee43a589bc8d7aef2e4` (this identifies the ZIP, not the extracted APK).
 - The first attempt passed all checks but failed because Maven Central returned HTTP 429 while Gradle downloaded Kotlin dependencies. Retrying the unchanged source succeeded.
+- Downloaded APK signature verification with Android `apksigner`: **passed**, signed with an Android Debug certificate.
+- `aapt dump badging` confirmed package `dev.meru.meru_contacts`, label `Meru Contacts`, version `0.1.0`, minimum API 24, target API 36, and ARM32/ARM64/x86_64 native libraries.
+- Extracted APK SHA-256: `cb978441b37ece41f4c08d4564d5cdd5a955a3ba65a888ceaa2e19a8af2b1a9c`.
 
 Later documentation-only commits do not change the application source in this verified build.
 
