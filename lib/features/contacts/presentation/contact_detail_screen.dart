@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/failure.dart';
+
 import '../domain/contact.dart';
 import '../domain/contacts_repository.dart';
 import 'contact_widgets.dart';
@@ -73,7 +75,7 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
           error: (error, stack) => MessageState(
             icon: Icons.error_outline,
             title: 'Could not open this contact',
-            message: '$error',
+            message: errorMessage(error),
             action: TextButton(
               onPressed: () => ref.invalidate(contactProvider(widget.id)),
               child: const Text('Retry'),

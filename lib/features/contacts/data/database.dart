@@ -32,6 +32,7 @@ class Outbox extends Table {
   TextColumn get payload => text()();
   TextColumn get state => text().withDefault(const Constant('pending'))();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
+  BoolColumn get dispatched => boolean().withDefault(const Constant(false))();
   DateTimeColumn get nextAttemptAt => dateTime()();
   TextColumn get lastError => text().nullable()();
 }

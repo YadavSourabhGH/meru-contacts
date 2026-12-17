@@ -8,3 +8,7 @@ class AppFailure implements Exception {
   @override
   String toString() => message;
 }
+
+String errorMessage(Object error) => error is AppFailure
+    ? error.message
+    : 'Could not complete this on your device. Please try again.';

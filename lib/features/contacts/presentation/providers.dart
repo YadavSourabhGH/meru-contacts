@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network_monitor.dart';
+import '../../../core/failure.dart';
 import '../../sync/domain/sync_engine.dart';
 import '../data/database.dart';
 import '../data/local_contacts_repository.dart';
@@ -138,7 +139,8 @@ class FeedController extends Notifier<FeedUiState> {
       final feed = await repository.getFeedState();
       if (ref.mounted) state = FeedUiState(feed: feed);
     } catch (error) {
-      if (ref.mounted) state = FeedUiState(error: '$error', feed: state.feed);
+      if (ref.mounted)
+        state = FeedUiState(error: errorMessage(error), feed: state.feed);
     } finally {
       _busy = false;
     }

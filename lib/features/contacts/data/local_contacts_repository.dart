@@ -270,6 +270,7 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
             kind: kind.name,
             payload: jsonEncode(_snapshot(contact)),
             nextAttemptAt: now(),
+            dispatched: Value(unsent.any((operation) => operation.dispatched)),
           ),
         );
   }
@@ -285,7 +286,7 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
         contact.isLocal &&
         operations.length == 1 &&
         operations.single.kind == 'create' &&
-        operations.single.attempts == 0 &&
+        !operations.single.dispatched &&
         operations.single.state == 'pending';
     if (neverSent) {
       await (db.delete(db.outbox)..where((t) => t.contactId.equals(id))).go();
@@ -360,6 +361,7 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
         OutboxCompanion(
           state: const Value('inFlight'),
           attempts: Value(row.attempts + 1),
+          dispatched: const Value(true),
         ),
       );
       await _setStatus(row.contactId, SyncStatus.syncing);

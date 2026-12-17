@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/failure.dart';
+
 import '../domain/contact.dart';
 
 class ContactAvatar extends StatelessWidget {
@@ -126,5 +128,6 @@ class MessageState extends StatelessWidget {
 }
 
 void showError(BuildContext context, Object error) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(errorMessage(error))));
 }

@@ -786,6 +786,21 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _dispatchedMeta = const VerificationMeta(
+    'dispatched',
+  );
+  @override
+  late final GeneratedColumn<bool> dispatched = GeneratedColumn<bool>(
+    'dispatched',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dispatched" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
     'nextAttemptAt',
   );
@@ -818,6 +833,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
     payload,
     state,
     attempts,
+    dispatched,
     nextAttemptAt,
     lastError,
   ];
@@ -886,6 +902,12 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
         attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
       );
     }
+    if (data.containsKey('dispatched')) {
+      context.handle(
+        _dispatchedMeta,
+        dispatched.isAcceptableOrUnknown(data['dispatched']!, _dispatchedMeta),
+      );
+    }
     if (data.containsKey('next_attempt_at')) {
       context.handle(
         _nextAttemptAtMeta,
@@ -940,6 +962,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
         DriftSqlType.int,
         data['${effectivePrefix}attempts'],
       )!,
+      dispatched: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dispatched'],
+      )!,
       nextAttemptAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}next_attempt_at'],
@@ -965,6 +991,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
   final String payload;
   final String state;
   final int attempts;
+  final bool dispatched;
   final DateTime nextAttemptAt;
   final String? lastError;
   const OutboxRow({
@@ -975,6 +1002,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     required this.payload,
     required this.state,
     required this.attempts,
+    required this.dispatched,
     required this.nextAttemptAt,
     this.lastError,
   });
@@ -988,6 +1016,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     map['payload'] = Variable<String>(payload);
     map['state'] = Variable<String>(state);
     map['attempts'] = Variable<int>(attempts);
+    map['dispatched'] = Variable<bool>(dispatched);
     map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt);
     if (!nullToAbsent || lastError != null) {
       map['last_error'] = Variable<String>(lastError);
@@ -1004,6 +1033,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       payload: Value(payload),
       state: Value(state),
       attempts: Value(attempts),
+      dispatched: Value(dispatched),
       nextAttemptAt: Value(nextAttemptAt),
       lastError: lastError == null && nullToAbsent
           ? const Value.absent()
@@ -1024,6 +1054,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       payload: serializer.fromJson<String>(json['payload']),
       state: serializer.fromJson<String>(json['state']),
       attempts: serializer.fromJson<int>(json['attempts']),
+      dispatched: serializer.fromJson<bool>(json['dispatched']),
       nextAttemptAt: serializer.fromJson<DateTime>(json['nextAttemptAt']),
       lastError: serializer.fromJson<String?>(json['lastError']),
     );
@@ -1039,6 +1070,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       'payload': serializer.toJson<String>(payload),
       'state': serializer.toJson<String>(state),
       'attempts': serializer.toJson<int>(attempts),
+      'dispatched': serializer.toJson<bool>(dispatched),
       'nextAttemptAt': serializer.toJson<DateTime>(nextAttemptAt),
       'lastError': serializer.toJson<String?>(lastError),
     };
@@ -1052,6 +1084,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     String? payload,
     String? state,
     int? attempts,
+    bool? dispatched,
     DateTime? nextAttemptAt,
     Value<String?> lastError = const Value.absent(),
   }) => OutboxRow(
@@ -1062,6 +1095,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     payload: payload ?? this.payload,
     state: state ?? this.state,
     attempts: attempts ?? this.attempts,
+    dispatched: dispatched ?? this.dispatched,
     nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
     lastError: lastError.present ? lastError.value : this.lastError,
   );
@@ -1076,6 +1110,9 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       payload: data.payload.present ? data.payload.value : this.payload,
       state: data.state.present ? data.state.value : this.state,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      dispatched: data.dispatched.present
+          ? data.dispatched.value
+          : this.dispatched,
       nextAttemptAt: data.nextAttemptAt.present
           ? data.nextAttemptAt.value
           : this.nextAttemptAt,
@@ -1093,6 +1130,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           ..write('payload: $payload, ')
           ..write('state: $state, ')
           ..write('attempts: $attempts, ')
+          ..write('dispatched: $dispatched, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('lastError: $lastError')
           ..write(')'))
@@ -1108,6 +1146,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     payload,
     state,
     attempts,
+    dispatched,
     nextAttemptAt,
     lastError,
   );
@@ -1122,6 +1161,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           other.payload == this.payload &&
           other.state == this.state &&
           other.attempts == this.attempts &&
+          other.dispatched == this.dispatched &&
           other.nextAttemptAt == this.nextAttemptAt &&
           other.lastError == this.lastError);
 }
@@ -1134,6 +1174,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
   final Value<String> payload;
   final Value<String> state;
   final Value<int> attempts;
+  final Value<bool> dispatched;
   final Value<DateTime> nextAttemptAt;
   final Value<String?> lastError;
   const OutboxCompanion({
@@ -1144,6 +1185,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     this.payload = const Value.absent(),
     this.state = const Value.absent(),
     this.attempts = const Value.absent(),
+    this.dispatched = const Value.absent(),
     this.nextAttemptAt = const Value.absent(),
     this.lastError = const Value.absent(),
   });
@@ -1155,6 +1197,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     required String payload,
     this.state = const Value.absent(),
     this.attempts = const Value.absent(),
+    this.dispatched = const Value.absent(),
     required DateTime nextAttemptAt,
     this.lastError = const Value.absent(),
   }) : operationId = Value(operationId),
@@ -1170,6 +1213,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     Expression<String>? payload,
     Expression<String>? state,
     Expression<int>? attempts,
+    Expression<bool>? dispatched,
     Expression<DateTime>? nextAttemptAt,
     Expression<String>? lastError,
   }) {
@@ -1181,6 +1225,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
       if (payload != null) 'payload': payload,
       if (state != null) 'state': state,
       if (attempts != null) 'attempts': attempts,
+      if (dispatched != null) 'dispatched': dispatched,
       if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
       if (lastError != null) 'last_error': lastError,
     });
@@ -1194,6 +1239,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     Value<String>? payload,
     Value<String>? state,
     Value<int>? attempts,
+    Value<bool>? dispatched,
     Value<DateTime>? nextAttemptAt,
     Value<String?>? lastError,
   }) {
@@ -1205,6 +1251,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
       payload: payload ?? this.payload,
       state: state ?? this.state,
       attempts: attempts ?? this.attempts,
+      dispatched: dispatched ?? this.dispatched,
       nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
       lastError: lastError ?? this.lastError,
     );
@@ -1234,6 +1281,9 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     if (attempts.present) {
       map['attempts'] = Variable<int>(attempts.value);
     }
+    if (dispatched.present) {
+      map['dispatched'] = Variable<bool>(dispatched.value);
+    }
     if (nextAttemptAt.present) {
       map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt.value);
     }
@@ -1253,6 +1303,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
           ..write('payload: $payload, ')
           ..write('state: $state, ')
           ..write('attempts: $attempts, ')
+          ..write('dispatched: $dispatched, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('lastError: $lastError')
           ..write(')'))
@@ -1972,6 +2023,7 @@ typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   required String payload,
   Value<String> state,
   Value<int> attempts,
+  Value<bool> dispatched,
   required DateTime nextAttemptAt,
   Value<String?> lastError,
 });
@@ -1983,6 +2035,7 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<String> payload,
   Value<String> state,
   Value<int> attempts,
+  Value<bool> dispatched,
   Value<DateTime> nextAttemptAt,
   Value<String?> lastError,
 });
@@ -2045,6 +2098,11 @@ class $$OutboxTableFilterComposer
 
   ColumnFilters<int> get attempts => $composableBuilder(
     column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dispatched => $composableBuilder(
+    column: $table.dispatched,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2121,6 +2179,11 @@ class $$OutboxTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get dispatched => $composableBuilder(
+    column: $table.dispatched,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get nextAttemptAt => $composableBuilder(
     column: $table.nextAttemptAt,
     builder: (column) => ColumnOrderings(column),
@@ -2183,6 +2246,11 @@ class $$OutboxTableAnnotationComposer
 
   GeneratedColumn<int> get attempts =>
       $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<bool> get dispatched => $composableBuilder(
+    column: $table.dispatched,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get nextAttemptAt => $composableBuilder(
     column: $table.nextAttemptAt,
@@ -2251,6 +2319,7 @@ class $$OutboxTableTableManager
                 Value<String> payload = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
+                Value<bool> dispatched = const Value.absent(),
                 Value<DateTime> nextAttemptAt = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
               }) => OutboxCompanion(
@@ -2261,6 +2330,7 @@ class $$OutboxTableTableManager
                 payload: payload,
                 state: state,
                 attempts: attempts,
+                dispatched: dispatched,
                 nextAttemptAt: nextAttemptAt,
                 lastError: lastError,
               ),
@@ -2273,6 +2343,7 @@ class $$OutboxTableTableManager
                 required String payload,
                 Value<String> state = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
+                Value<bool> dispatched = const Value.absent(),
                 required DateTime nextAttemptAt,
                 Value<String?> lastError = const Value.absent(),
               }) => OutboxCompanion.insert(
@@ -2283,6 +2354,7 @@ class $$OutboxTableTableManager
                 payload: payload,
                 state: state,
                 attempts: attempts,
+                dispatched: dispatched,
                 nextAttemptAt: nextAttemptAt,
                 lastError: lastError,
               ),

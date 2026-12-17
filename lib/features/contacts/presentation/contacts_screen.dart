@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/failure.dart';
+
 import '../domain/contact.dart';
 import 'contact_widgets.dart';
 import 'providers.dart';
@@ -189,7 +191,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                       child: MessageState(
                         icon: Icons.storage_outlined,
                         title: 'Could not open your contacts',
-                        message: '$error',
+                        message: errorMessage(error),
                         action: TextButton(
                           onPressed: () => ref.invalidate(contactsProvider),
                           child: const Text('Retry'),

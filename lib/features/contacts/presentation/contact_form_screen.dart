@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/failure.dart';
+
 import '../domain/contact.dart';
 import '../domain/contacts_repository.dart';
 import 'contact_widgets.dart';
@@ -24,7 +26,7 @@ class ContactFormScreen extends ConsumerWidget {
             body: MessageState(
               icon: Icons.error_outline,
               title: 'Could not load contact',
-              message: '$error',
+              message: errorMessage(error),
               action: TextButton(
                 onPressed: () => ref.invalidate(contactProvider(contactId)),
                 child: const Text('Retry'),
