@@ -42,4 +42,4 @@ Use only the skills relevant to the current implementation step. The assignment 
 - Follow documentation compatible with the project's pinned SDK/packages; validate example code against those versions.
 - Give offline durability, sync ordering, meaningful tests, and the README priority over optional integrations or visual extras.
 
-No application source or runnable build is included in this setup/documentation task.
+The application was subsequently implemented; see [README.md](README.md) for setup, tests, and the GitHub Actions APK workflow.
