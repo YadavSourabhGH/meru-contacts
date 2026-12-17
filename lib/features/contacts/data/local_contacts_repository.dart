@@ -200,16 +200,18 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
     if (contact == null ||
         contact.deleted ||
         contact.isLocal ||
-        !await network.isOnline)
+        !await network.isOnline) {
       return;
+    }
     final dto = await remote.fetchDetail(contact.remoteId!);
     await db.transaction(() => _import(dto));
   }
 
   @override
   Future<String> save(ContactDraft draft, {String? id}) async {
-    if (!draft.isValid)
+    if (!draft.isValid) {
       throw const AppFailure('Enter valid contact information.');
+    }
     return db.transaction(() async {
       final previous = id == null ? null : await _find(id);
       if (id != null && (previous == null || previous.deleted)) {
@@ -251,8 +253,9 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
     final operations = await _operations(contact.id);
     final unsent = operations.where((op) => op.state != 'inFlight').toList();
     if (unsent.any((op) => op.kind == MutationKind.create.name) &&
-        kind != MutationKind.delete)
+        kind != MutationKind.delete) {
       kind = MutationKind.create;
+    }
     for (final op in unsent) {
       await (db.delete(
         db.outbox,
@@ -433,8 +436,9 @@ class LocalContactsRepository implements ContactsRepository, SyncGateway {
     DateTime? next;
     for (final row in operations) {
       if (!seen.add(row.contactId) || row.state != 'pending') continue;
-      if (next == null || row.nextAttemptAt.isBefore(next))
+      if (next == null || row.nextAttemptAt.isBefore(next)) {
         next = row.nextAttemptAt;
+      }
     }
     return next;
   }

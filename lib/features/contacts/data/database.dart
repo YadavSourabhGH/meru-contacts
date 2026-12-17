@@ -47,7 +47,7 @@ class Feeds extends Table {
 
 @DriftDatabase(tables: [Contacts, Outbox, Feeds])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(QueryExecutor executor) : super(executor);
+  AppDatabase(super.executor);
   AppDatabase.production()
     : super(
         driftDatabase(

@@ -30,10 +30,11 @@ class SyncEngine {
     if (_disposed) return;
     _connectivity = network.changes.listen(
       (online) {
-        if (online)
+        if (online) {
           kick();
-        else
+        } else {
           _timer?.cancel();
+        }
       },
       onError: (_) => _report('Unable to read connectivity. Retry when ready.'),
     );
