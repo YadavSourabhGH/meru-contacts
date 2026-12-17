@@ -5,7 +5,7 @@
 Environment: Flutter 3.47.4 stable, Dart 3.13.3, macOS arm64.
 
 - `flutter test --coverage --no-pub`: **46 tests passed**.
-- `flutter analyze --no-pub`: passed with no issues before the final documentation update; the workflow repeats it on the published commit.
+- `flutter analyze --no-pub`: passed with no issues; the workflow repeats it on the published commit.
 - `dart format --output=none --set-exit-if-changed lib test`: required locally and in CI.
 - Drift code was generated with `dart run build_runner build`; generated output is committed and CI checks reproducibility.
 - Tests include a real SQLite file close/reopen, recovery of an in-flight operation, mocked automatic reconnection, transaction rollback, stale pagination, conflict ordering, duplicate submission, and widget layouts at 200% text scale.

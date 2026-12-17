@@ -139,8 +139,9 @@ class FeedController extends Notifier<FeedUiState> {
       final feed = await repository.getFeedState();
       if (ref.mounted) state = FeedUiState(feed: feed);
     } catch (error) {
-      if (ref.mounted)
+      if (ref.mounted) {
         state = FeedUiState(error: errorMessage(error), feed: state.feed);
+      }
     } finally {
       _busy = false;
     }
